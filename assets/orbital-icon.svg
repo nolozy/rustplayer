@@ -1,0 +1,28 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="22%" r="85%">
+      <stop offset="0%" stop-color="#112419"/>
+      <stop offset="55%" stop-color="#08120C"/>
+      <stop offset="100%" stop-color="#050907"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="15%" y1="10%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#D9FF66"/>
+      <stop offset="48%" stop-color="#4ADE80"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B6FF4D" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="play" x1="20%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#ECFFB3"/>
+      <stop offset="45%" stop-color="#A3FF47"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)" stroke="rgba(163,255,71,0.22)" stroke-width="2"/>
+  <circle cx="128" cy="128" r="82" fill="none" stroke="rgba(163,255,71,0.14)" stroke-width="2"/>
+  <path d="M 184,92 A 66,66 0 1,0 184,164" fill="none" stroke="url(#ring)" stroke-width="11" stroke-linecap="round"/>
+  <ellipse cx="128" cy="128" rx="74" ry="56" fill="none" stroke="url(#arc)" stroke-width="4.5" transform="rotate(-26 128 128)"/>
+  <path d="M 108,94 C 126,108 144,119 164,128 C 144,137 126,148 108,162 C 113,142 113,114 108,94 Z" fill="url(#play)"/>
+</svg>
