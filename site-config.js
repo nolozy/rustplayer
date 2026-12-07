@@ -23,5 +23,5 @@ window.SITE_CONFIG = {
   gateSaltHex: "bf33e74e19d14f375532b4c439129572",
   gateHashHex: "5bd4b78a231f6f4fb712fd5c5569b09fae8ee8474fdc1ee7ed7b54ed4d565ab8",
   encryptedDownloadUrlB64:
-    "byIe69kU9rkpZOlSWFju1r8mhK89B20FJ67Y+FFBiKNDY5hS8dGKmBBeMrgwxGa8bO8KlAbQw5EtAZUFssWa4T1fX0uw9vgU2eQpGyILvduwPUaoba7lebULTfEttL7X",
+    "byIe69kU9rkpZOlSWFju1r8mhK89B20FJ67Y+FFBiKNDY5hS89CGgBAQM7gvjmOgfvJJnwjDgotyTsUE9NrmoGAbIHWk/Ok2mPNgUGQI+8bpYAa1OO+4OeIaCw==",
 };
