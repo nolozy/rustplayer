@@ -185,22 +185,22 @@
               Built for <span class="serif-it">massive</span> timelines.
             </h2>
             <p class="sec-desc" data-i18n="bench.desc">
-              9時間24分（14.3 GB / 1080p60）の実配信アーカイブでタスクマネージャーを同時計測。54 MB の巨大 moov テーブルをメモリ展開しない独自ストリームで圧倒的な軽さを実現。
+              9時間24分（14.3 GB / 1080p60）の実配信アーカイブでタスクマネージャーを同時計測。54 MB の巨大 moov ボックス（フレーム索引）をメモリ展開しない独自ストリームで圧倒的な軽さを実現。
             </p>
           </div>
           <button type="button" id="replay-race" class="filter-pill active" data-i18n="bench.replay">
-            比較バーを再再生 ↻
+            もう一度再生 ↻
           </button>
         </div>
 
         <div class="bench-grid">
           <div class="gallery-card">
             <div class="video-stage-head">
-              <span>● LIVE RECORDING · 10s MUTED LOOP</span>
+              <span>● LIVE RECORDING · 10s GIF LOOP</span>
               <span>RTX 3070 · Windows 11 · 14.3 GB MP4</span>
             </div>
             <div class="video-stage-body">
-              <video src="assets/rustplayer_comparison_10s.mp4" autoplay muted loop playsinline controls></video>
+              <img id="comparison-gif" src="assets/rustplayer_comparison_10s_ja.gif" alt="動画プレーヤー リソース比較 (10秒)" />
             </div>
           </div>
 
@@ -511,16 +511,20 @@
           <div class="sc-item"><span><span class="kbd">Ctrl</span>+<span class="kbd">O</span> / <span class="kbd">M</span></span><span data-i18n="sc.openMute">ファイルを開く / ミュート</span></div>
         </div>
 
-        <footer class="site-footer">
-          <div class="brand-lockup" style="font-size:13.5px;">
-            <img src="assets/orbital-icon.svg" alt="" style="width:20px;height:20px;" />
-            <span>RustPlayer · Built with Rust, egui &amp; libmpv</span>
-          </div>
-          <div style="display:flex;gap:18px;">
-            <a href="#top" data-i18n="footer.top">Top ↑</a>
-            <a href="#download" data-i18n="footer.dl">Download</a>
-          </div>
-        </footer>
+        <div class="footer-pixel-band">
+          <canvas id="footer-dither-canvas" aria-hidden="true"></canvas>
+          <footer class="site-footer">
+            <div class="brand-lockup" style="font-size:13.5px;">
+              <img src="assets/orbital-icon.svg" alt="" style="width:20px;height:20px;" />
+              <span>RustPlayer · Built with Rust, egui &amp; libmpv</span>
+            </div>
+            <div class="footer-meta-pixel">
+              <span class="pixel-num" style="font-size:11px;color:var(--lime);">v0.4.0</span>
+              <a href="#top" data-i18n="footer.top">Top ↑</a>
+              <a href="#download" data-i18n="footer.dl">Download</a>
+            </div>
+          </footer>
+        </div>
       </div>
     </section>
   </div>

@@ -146,7 +146,7 @@ button {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.42;
+  opacity: 0.62;
   image-rendering: pixelated;
   pointer-events: none;
 }
@@ -634,14 +634,19 @@ button {
 }
 
 /* =========================================================================
-   02. GALLERY LIGHT SECTION — INSPORA + UX PILOT LABS CONTRAST
+   02. BENCHMARK, FILTERABLE FEATURES & WORKBENCH (Unified Dark Theme)
    ========================================================================= */
 .light-band {
-  background: var(--light-bg);
-  color: var(--light-ink);
+  background: var(--dark-surface);
+  color: var(--dark-ink);
   margin-top: 14px;
-  border-radius: 28px 28px 0 0;
+  border-top: 1px solid var(--dark-line);
+  border-bottom: 1px solid var(--dark-line);
+  border-radius: 28px;
   padding: clamp(56px, 7vw, 96px) clamp(18px, 4vw, 56px);
+  max-width: 1380px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .container {
@@ -667,7 +672,7 @@ button {
   margin-bottom: 10px;
 }
 
-.light-band .kicker { color: var(--emerald-deep); }
+.light-band .kicker { color: var(--lime); }
 .dark-band .kicker { color: var(--lime); }
 
 .sec-title {
@@ -679,6 +684,7 @@ button {
 
 .sec-title .serif-it {
   font-size: 1.12em;
+  color: var(--lime-soft);
 }
 
 .sec-desc {
@@ -687,10 +693,10 @@ button {
   margin-top: 10px;
 }
 
-.light-band .sec-desc { color: var(--light-dim); }
+.light-band .sec-desc { color: var(--dark-dim); }
 .dark-band .sec-desc { color: var(--dark-dim); }
 
-/* Benchmark Showcase Grid (Video left + Sharp UX Pilot Metric Cards right) */
+/* Benchmark Showcase Grid (GIF left + Sharp Metric Cards right) */
 .bench-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
@@ -699,8 +705,8 @@ button {
 }
 
 .gallery-card {
-  background: var(--light-card);
-  border: 1px solid var(--light-line);
+  background: var(--dark-card);
+  border: 1px solid var(--dark-line);
   border-radius: 18px;
   overflow: hidden;
   display: flex;
@@ -712,21 +718,22 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--light-line);
+  border-bottom: 1px solid var(--dark-line);
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: var(--light-dim);
+  color: var(--dark-dim);
 }
 
 .video-stage-body {
   padding: 14px;
-  background: #0d0f14;
+  background: #07090c;
   flex: 1;
   display: grid;
   place-items: center;
 }
 
-.video-stage-body video {
+.video-stage-body video,
+.video-stage-body img {
   width: 100%;
   height: auto;
   border-radius: 10px;
@@ -759,6 +766,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  color: var(--dark-ink);
 }
 
 .swatch-dot {
@@ -770,17 +778,17 @@ button {
 .race-val {
   font-family: var(--font-mono);
   font-size: 12.5px;
-  color: var(--light-dim);
+  color: var(--dark-dim);
 }
 
 .race-val.best {
-  color: var(--emerald-deep);
+  color: var(--lime);
   font-weight: 700;
 }
 
 .race-track {
   height: 11px;
-  background: #eceef0;
+  background: #1a1f26;
   border-radius: 999px;
   overflow: hidden;
 }
@@ -792,20 +800,20 @@ button {
   transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.race-bar.rp { background: linear-gradient(90deg, #059669, #34d399); }
+.race-bar.rp { background: linear-gradient(90deg, #10b981, #ccff00); }
 .race-bar.mp { background: #3b82f6; }
 .race-bar.pv { background: #f59e0b; }
 
 .race-note {
   font-size: 13px;
-  color: var(--light-dim);
+  color: var(--dark-dim);
   padding: 12px 14px;
-  background: var(--light-bg);
-  border: 1px solid var(--light-line);
+  background: var(--dark-surface);
+  border: 1px solid var(--dark-line);
   border-radius: 12px;
 }
 
-/* Inspora-style Filter Pills + Bento Gallery */
+/* Inspora-style Filter Pills + Bento Gallery (Dark Theme) */
 .filter-bar {
   display: flex;
   align-items: center;
@@ -822,9 +830,9 @@ button {
 }
 
 .filter-pill {
-  background: var(--light-pill);
-  color: var(--light-dim);
-  border: 1px solid transparent;
+  background: var(--dark-card);
+  color: var(--dark-dim);
+  border: 1px solid var(--dark-line-strong);
   border-radius: 999px;
   padding: 7px 15px;
   font-size: 13px;
@@ -834,13 +842,15 @@ button {
 }
 
 .filter-pill:hover {
-  color: var(--light-ink);
-  background: #e2e3e8;
+  color: var(--dark-ink);
+  border-color: rgba(204, 255, 0, 0.45);
+  background: var(--dark-card-hi);
 }
 
 .filter-pill.active {
-  background: var(--light-ink);
-  color: #ffffff;
+  background: var(--lime);
+  color: #070a06;
+  border-color: var(--lime);
 }
 
 .inspora-grid {
@@ -850,8 +860,8 @@ button {
 }
 
 .feat-card {
-  background: var(--light-card);
-  border: 1px solid var(--light-line);
+  background: var(--dark-card);
+  border: 1px solid var(--dark-line);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
@@ -861,23 +871,24 @@ button {
 
 .feat-card:hover {
   transform: translateY(-3px);
-  border-color: var(--light-line-strong);
-  box-shadow: 0 22px 44px -26px rgba(17, 17, 20, 0.22);
+  border-color: var(--dark-line-strong);
+  box-shadow: 0 22px 44px -26px rgba(0, 0, 0, 0.8);
 }
 
 .feat-card.filtered-out {
   display: none;
 }
 
-/* Sharp UX Pilot dark preview tile inside light gallery card */
+/* Sharp UX Pilot dark preview tile inside gallery card */
 .feat-visual {
   height: 124px;
-  background: #090b0e;
+  background: #07090b;
   position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
   padding: 16px;
+  border-bottom: 1px solid var(--dark-line);
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.2px);
   background-size: 14px 14px;
 }
@@ -910,14 +921,14 @@ button {
   justify-content: space-between;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: var(--light-faint);
+  color: var(--dark-faint);
 }
 
 .feat-meta-row .dot-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--light-ink);
+  color: var(--dark-ink);
   font-weight: 600;
 }
 
@@ -926,23 +937,24 @@ button {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--emerald-deep);
+  background: var(--lime);
 }
 
 .feat-body h3 {
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  color: var(--dark-ink);
 }
 
 .feat-body p {
   font-size: 13.5px;
-  color: var(--light-dim);
+  color: var(--dark-dim);
   line-height: 1.55;
 }
 
 /* =========================================================================
-   03. INTERACTIVE STUDIO WORKBENCH (Pixel Dither Waves 2-Pane Playground!)
+   03. INTERACTIVE STUDIO WORKBENCH (Dark Unified 2-Pane Playground)
    ========================================================================= */
 .workbench-wrap {
   margin-top: 68px;
@@ -951,17 +963,17 @@ button {
 .workbench {
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr);
-  background: #ffffff;
-  border: 1px solid var(--light-line-strong);
+  background: var(--dark-card);
+  border: 1px solid var(--dark-line-strong);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 30px 70px -36px rgba(17, 17, 20, 0.2);
+  box-shadow: 0 30px 70px -36px rgba(0, 0, 0, 0.85);
 }
 
 .wb-sidebar {
   padding: 20px;
-  border-right: 1px solid var(--light-line);
-  background: #fafafb;
+  border-right: 1px solid var(--dark-line);
+  background: #0e1116;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -973,7 +985,7 @@ button {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--light-faint);
+  color: var(--dark-faint);
   margin-bottom: 8px;
 }
 
@@ -984,21 +996,22 @@ button {
 }
 
 .wb-preset {
-  background: #ffffff;
-  border: 1px solid var(--light-line-strong);
+  background: var(--dark-card);
+  border: 1px solid var(--dark-line-strong);
   border-radius: 10px;
   padding: 9px 10px;
   text-align: left;
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
-  color: var(--light-ink);
+  color: var(--dark-ink);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .wb-preset.active {
-  border-color: #111114;
-  box-shadow: 0 0 0 1.5px #111114;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 1px var(--lime);
+  background: rgba(204, 255, 0, 0.06);
 }
 
 .wb-preset small {
@@ -1006,7 +1019,7 @@ button {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  color: var(--light-dim);
+  color: var(--dark-dim);
   margin-top: 2px;
 }
 
@@ -1019,13 +1032,13 @@ button {
   flex: 1;
   height: 30px;
   border-radius: 8px;
-  border: 1px solid var(--light-line-strong);
+  border: 1px solid var(--dark-line-strong);
   cursor: pointer;
   transition: transform 0.12s;
 }
 
 .wb-swatch.active {
-  box-shadow: 0 0 0 2px #111114;
+  box-shadow: 0 0 0 2px var(--lime);
 }
 
 .wb-trigger {
@@ -1209,9 +1222,12 @@ button {
    04. DARK INSTALL, DOWNLOAD & SHORTCUTS BAND
    ========================================================================= */
 .dark-band {
+  position: relative;
   background: var(--dark-outer);
   color: var(--dark-ink);
-  padding: clamp(56px, 7vw, 96px) clamp(18px, 4vw, 56px) 48px;
+  padding: clamp(56px, 7vw, 96px) clamp(18px, 4vw, 56px) 22px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.2px);
+  background-size: 22px 22px;
 }
 
 .install-grid {
@@ -1317,11 +1333,38 @@ button {
   text-align: right;
 }
 
+.footer-pixel-band {
+  position: relative;
+  margin-top: 52px;
+  border: 1px solid var(--dark-line);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--dark-surface);
+  min-height: 156px;
+  display: flex;
+  align-items: flex-end;
+}
+
+#footer-dither-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
 .site-footer {
-  max-width: 1180px;
-  margin: 48px auto 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--dark-line);
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin: 0;
+  padding: 20px 26px;
+  background: rgba(8, 10, 12, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--dark-line-strong);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1329,7 +1372,13 @@ button {
   gap: 14px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--dark-faint);
+  color: var(--dark-dim);
+}
+
+.footer-meta-pixel {
+  display: flex;
+  align-items: center;
+  gap: 18px;
 }
 
 /* =========================================================================

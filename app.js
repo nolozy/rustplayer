@@ -31,8 +31,8 @@
       "kpi.idx": "9.4時間 MP4 遅延インデックス",
       "bench.title": '長尺タイムラインのための<span class="serif-it">軽さ</span>。',
       "bench.desc":
-        "9時間24分（14.3 GB / 1080p60）の実配信アーカイブでタスクマネージャーを同時計測。54 MB の巨大 moov テーブルをメモリ展開しない独自ストリームで圧倒的な軽さを実現。",
-      "bench.replay": "比較バーを再再生 ↻",
+        "9時間24分（14.3 GB / 1080p60）の実配信アーカイブでタスクマネージャーを同時計測。54 MB の巨大 moov ボックス（フレーム索引）をメモリ展開しない独自ストリームで圧倒的な軽さを実現。",
+      "bench.replay": "もう一度再生 ↻",
       "bench.wmp": "Windows メディア プレーヤー",
       "bench.pv": "Windows フォト ビューアー",
       "bench.note":
@@ -111,7 +111,7 @@
       "kpi.idx": "Lazy Index for 9.4h MP4",
       "bench.title": 'Built for <span class="serif-it">massive</span> timelines.',
       "bench.desc":
-        "Measured side-by-side in Windows Task Manager on a real 9h 24m (14.3 GB, 1080p60) recording. Streaming packets on demand eliminates 138+ MB of MP4 moov index bloat.",
+        "Measured side-by-side in Windows Task Manager on a real 9h 24m (14.3 GB, 1080p60) recording. Streaming packets on demand without expanding the 54 MB moov box cuts RAM nearly in half.",
       "bench.replay": "Replay bars ↻",
       "bench.wmp": "Windows Media Player",
       "bench.pv": "Windows Photos Viewer",
@@ -187,6 +187,17 @@
     document.querySelectorAll(".js-lang-toggle").forEach((b) => {
       b.textContent = lang === "ja" ? "EN" : "日本語";
     });
+    const cmpGif = document.getElementById("comparison-gif");
+    if (cmpGif) {
+      cmpGif.src =
+        lang === "en"
+          ? "assets/rustplayer_comparison_10s_en.gif"
+          : "assets/rustplayer_comparison_10s_ja.gif";
+      cmpGif.alt =
+        lang === "en"
+          ? "Video Player Resource Comparison (10s)"
+          : "動画プレーヤー リソース比較 (10秒)";
+    }
   }
 
   document.querySelectorAll(".js-lang-toggle").forEach((b) => {
@@ -355,8 +366,141 @@
     requestAnimationFrame(step);
   }
 
+  // Randomized full-screen multi-source Bayer pixel-dither wave field for the password gate
+  function startRandomGateDither(canvas, pixelSize = 6) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    let w = 0;
+    let h = 0;
+    let img = null;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      w = Math.max(48, Math.floor(rect.width / pixelSize));
+      h = Math.max(32, Math.floor(rect.height / pixelSize));
+      canvas.width = w;
+      canvas.height = h;
+      img = ctx.createImageData(w, h);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    // Random drifting wave emitters + random expanding ripple pulses across the whole screen
+    const emitters = Array.from({ length: 5 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0045,
+      vy: (Math.random() - 0.5) * 0.0045,
+      freq: 10 + Math.random() * 14,
+      speed: 0.04 + Math.random() * 0.06,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
+    const bursts = [];
+    function spawnBurst() {
+      bursts.push({
+        x: 0.08 + Math.random() * 0.84,
+        y: 0.08 + Math.random() * 0.84,
+        r: 0,
+        speed: 0.008 + Math.random() * 0.011,
+        width: 0.07 + Math.random() * 0.08,
+        life: 1.0,
+      });
+      if (bursts.length > 5) bursts.shift();
+    }
+    spawnBurst();
+    spawnBurst();
+
+    let t = Math.random() * 100;
+    let nextBurstAt = 40;
+    let frameCount = 0;
+
+    const overlayEl = document.getElementById("password-gate");
+    function frame() {
+      // Pause animation once the gate is unlocked to save 100% CPU
+      if (overlayEl && overlayEl.classList.contains("hidden")) {
+        return;
+      }
+      if (w > 0 && h > 0 && img) {
+        t += 0.025;
+        frameCount++;
+        if (frameCount >= nextBurstAt) {
+          spawnBurst();
+          nextBurstAt = frameCount + 45 + Math.floor(Math.random() * 75);
+        }
+
+        for (const em of emitters) {
+          em.x += em.vx;
+          em.y += em.vy;
+          if (em.x < 0.05 || em.x > 0.95) em.vx *= -1;
+          if (em.y < 0.05 || em.y > 0.95) em.vy *= -1;
+          em.phase += em.speed;
+        }
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          bursts[i].r += bursts[i].speed;
+          bursts[i].life -= 0.009;
+          if (bursts[i].life <= 0) bursts.splice(i, 1);
+        }
+
+        const pal = PALETTES.lime;
+        const maxIdx = pal.length - 1;
+        const data = img.data;
+        const aspect = w / Math.max(1, h);
+
+        for (let y = 0; y < h; y++) {
+          const ny = y / h;
+          const bRow = BAYER4[y & 3];
+          for (let x = 0; x < w; x++) {
+            const nx = x / w;
+            let field = 0;
+
+            // Organic interference from randomly drifting wave sources
+            for (let i = 0; i < emitters.length; i++) {
+              const em = emitters[i];
+              const dx = (nx - em.x) * aspect;
+              const dy = ny - em.y;
+              const d = Math.sqrt(dx * dx + dy * dy);
+              field += Math.sin(d * em.freq - em.phase) * Math.exp(-d * 1.65);
+            }
+
+            // Random expanding circular pixel ripples
+            let burstBoost = 0;
+            for (let i = 0; i < bursts.length; i++) {
+              const b = bursts[i];
+              const dx = (nx - b.x) * aspect;
+              const dy = ny - b.y;
+              const d = Math.sqrt(dx * dx + dy * dy);
+              const ring = Math.max(0, 1 - Math.abs(d - b.r) / b.width);
+              burstBoost += ring * b.life * 0.95;
+            }
+
+            const raw = Math.max(0, Math.min(1, field * 0.34 + 0.14 + burstBoost));
+            const threshold = (bRow[x & 3] + 0.5) / 16.0;
+            const scaled = raw * maxIdx;
+            const baseIdx = Math.floor(scaled);
+            const ci = Math.min(maxIdx, baseIdx + (scaled - baseIdx > threshold ? 1 : 0));
+            const off = (y * w + x) * 4;
+            if (ci === 0) {
+              data[off + 3] = 0;
+            } else {
+              const col = pal[ci];
+              data[off] = col[0];
+              data[off + 1] = col[1];
+              data[off + 2] = col[2];
+              data[off + 3] = 225;
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
   startHorizonDither(document.getElementById("hero-dither-canvas"), () => activePalette, 5);
-  startHorizonDither(document.getElementById("gate-dither-canvas"), () => "lime", 7);
+  startHorizonDither(document.getElementById("footer-dither-canvas"), () => activePalette, 5);
+  startRandomGateDither(document.getElementById("gate-dither-canvas"), 6);
 
   // -------------------------------------------------------------------------
   // 3. Crypto Helpers & Password Gate (SHA-256 + PBKDF2 Encrypted URL)
