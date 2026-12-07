@@ -189,8 +189,8 @@
     if (cmpGif) {
       cmpGif.src =
         lang === "en"
-          ? "assets/rustplayer_comparison_10s_en.gif?v=3"
-          : "assets/rustplayer_comparison_10s_ja.gif?v=3";
+          ? "assets/rustplayer_comparison_10s_en.gif?v=4"
+          : "assets/rustplayer_comparison_10s_ja.gif?v=4";
       cmpGif.alt =
         lang === "en"
           ? "Video Player Resource Comparison (10s)"
