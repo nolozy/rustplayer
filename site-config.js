@@ -14,7 +14,7 @@ window.SITE_CONFIG = {
   version: "v0.4.0",
   zipFilename: "RustPlayer-v0.4.0-win-x64.zip",
   zipSizeLabel: "47.9 MB",
-  zipSha256: "82ddda32bdc76d4c9e5af18ca072e471691f9ee8931c3ddbd27e573a643555a8",
+  zipSha256: "0a5e3684af2f9b63b254aa62d193a4fbf8b82ded75f21d0dcfd841bc645fa5dd",
 
   // 一般公開モード (passwordGateEnabled: false) のときに使われるダウンロードURL
   publicDownloadUrl: "",
