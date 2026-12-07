@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 一般公開時に下の1行を削除してください / Remove this line when going public -->
+  <meta name="robots" content="noindex, nofollow" />
+
+  <title>RustPlayer — 14GBの長尺動画も軽く瞬時に再生する、Rust製メディアプレーヤー</title>
+  <meta name="description" content="Electron不使用・Rust製ネイティブ動画プレーヤー。9時間超・14GBのMP4でもメモリ約154MBで軽快に再生。タイムスタンプ挿入プロンプト欄付き。" />
+  <meta property="og:title" content="RustPlayer — Lightweight Native Rust Video Player for Windows" />
+  <meta property="og:description" content="Play 14GB / 9+ hour MP4 recordings with half the memory of Windows Media Player. Built in Rust with zero Electron overhead." />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" href="assets/icon.ico" sizes="any" />
+  <link rel="icon" href="assets/icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Doto:ROND@100&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="gated">
+  <!-- Cursor-following emerald dot spotlight -->
+  <div class="spotlight" aria-hidden="true"></div>
+
+  <!-- =======================================================================
+       PASSWORD GATE OVERLAY (Turn off via SITE_CONFIG.passwordGateEnabled)
+       ======================================================================= -->
+  <div id="password-gate" class="gate-overlay" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div id="gate-card" class="gate-card">
+      <div class="gate-top">
+        <div class="gate-brand">
+          <img src="assets/icon.png" alt="RustPlayer" />
+          <span>RustPlayer</span>
+        </div>
+        <button type="button" class="ctrl-btn js-lang-toggle" aria-label="Toggle language">EN</button>
+      </div>
+
+      <div class="gate-badge">PREVIEW ACCESS · v0.4.0</div>
+      <h2 id="gate-title" class="gate-title" data-i18n="gate.title">テスター限定プレビュー</h2>
+      <p class="gate-desc" data-i18n="gate.desc">
+        共有されたパスワードを入力すると、ホームページの閲覧と Windows 版テストビルドのダウンロードが可能になります。
+      </p>
+
+      <form id="gate-form" class="gate-form" autocomplete="off">
+        <div class="gate-input-wrap">
+          <input
+            id="gate-input"
+            class="gate-input"
+            type="password"
+            placeholder="Password"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+          <button type="button" id="gate-eye" class="gate-eye" aria-label="Show password">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <button type="submit" id="gate-submit" class="gate-submit" data-i18n="gate.submit">
+          ロックを解除して開く
+        </button>
+        <div id="gate-error" class="gate-error" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MAIN SPLIT STICKY HOMEPAGE (rustyfiles.com inspired)
+       ======================================================================= -->
+  <div class="split">
+    <!-- LEFT STICKY HERO COLUMN -->
+    <aside class="side">
+      <div class="side-glow" aria-hidden="true"></div>
+
+      <div class="side-top">
+        <a href="#top" class="brand">
+          <img src="assets/icon.png" alt="RustPlayer icon" />
+          <span>RustPlayer</span>
+          <span class="ver-pill js-ver">v0.4.0</span>
+        </a>
+        <div class="controls">
+          <button type="button" class="ctrl-btn js-lang-toggle" title="Switch Language">EN</button>
+          <button type="button" id="theme-toggle" class="ctrl-btn" title="Toggle Dark/Light Theme">
+            <span id="theme-icon">☀</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Tilt Interactive Preview Card -->
+      <div class="stage">
+        <div id="hero-card" class="hero-card">
+          <div class="hero-card-bar">
+            <span class="hero-card-title">
+              <img src="assets/icon.png" alt="" />
+              <span>2027 VCT Playoffs - Day 5.mp4</span>
+            </span>
+            <span>14.3 GB · 1080p60</span>
+          </div>
+          <div class="hero-card-screen">
+            <div>
+              <div class="hero-stat-main">
+                <span class="dots-num glow-accent">154</span>
+                <span class="hero-stat-unit">MB RAM</span>
+              </div>
+              <div class="hero-stat-sub" data-i18n="hero.cardSub">
+                9時間24分の長尺MP4再生時（標準プレーヤー比 約半分）
+              </div>
+            </div>
+            <div class="hero-mini-pills">
+              <span class="mini-pill">Idle <strong>54 MB</strong></span>
+              <span class="mini-pill">Index <strong>0.2 MB</strong></span>
+              <span class="mini-pill">Binary <strong>4.3 MB</strong></span>
+            </div>
+          </div>
+          <div class="hero-card-dock">
+            <div class="mini-seek">
+              <span>5:00:00</span>
+              <div class="mini-track"><div class="mini-track-fill"></div></div>
+              <span>9:24:24</span>
+            </div>
+            <div class="mini-controls">
+              <span>|&lt;</span>
+              <span>◀◀ 5s</span>
+              <span class="mini-play">▶</span>
+              <span>5s ▶▶</span>
+              <span>&gt;|</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-hero">
+        <h1 data-i18n-html="hero.headline">
+          長尺動画も重くならない、<br /><span class="hl">Rust製</span>ネイティブ動画プレーヤー。
+        </h1>
+        <p class="side-lead" data-i18n="hero.lead">
+          Electron ゼロ。9時間超・14GB の MP4 でも独自ストリーミング読込でメモリ消費を約半分に抑制。動画の上に UI を重ねないクリーンな設計と、時刻付きプロンプトメモ欄を搭載。
+        </p>
+
+        <div class="cta-row">
+          <a href="#download" class="btn btn-primary js-dl-link" download>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span data-i18n="hero.downloadBtn">Windows版をダウンロード</span>
+          </a>
+          <a href="#performance" class="btn btn-ghost" data-i18n="hero.benchBtn">実測ベンチマークを見る</a>
+        </div>
+
+        <p class="side-meta" data-i18n="hero.meta">
+          無料 · ポータブルZIP (47.9 MB) · Windows 10 / 11 (x64) · インストール不要
+        </p>
+      </div>
+    </aside>
+
+    <!-- RIGHT SCROLLABLE CONTENT COLUMN -->
+    <main id="top" class="main">
+      <nav class="sec-nav" aria-label="Section navigation">
+        <a href="#readme" class="active" data-i18n="nav.readme">概要</a>
+        <a href="#performance" data-i18n="nav.perf">パフォーマンス</a>
+        <a href="#features" data-i18n="nav.features">特徴</a>
+        <a href="#prompt" data-i18n="nav.prompt">プロンプト連携</a>
+        <a href="#install" data-i18n="nav.install">導入手順</a>
+        <a href="#shortcuts" data-i18n="nav.shortcuts">ショートカット</a>
+      </nav>
+
+      <!-- 01. README / QUICK DOWNLOAD -->
+      <section id="readme" class="section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">README</div>
+            <h2 data-i18n="readme.title">ダウンロードして展開、そのまま再生。</h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tab-bar">
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-tab="tab-portable" data-i18n="tabs.portable">Portable ZIP</button>
+              <button type="button" class="tab-btn" data-tab="tab-specs" data-i18n="tabs.specs">動作環境・仕様</button>
+              <button type="button" class="tab-btn" data-tab="tab-formats" data-i18n="tabs.formats">対応形式</button>
+            </div>
+            <span class="ver-pill js-ver">v0.4.0 · Windows x64</span>
+          </div>
+
+          <div id="tab-portable" class="tab-panel active">
+            <div class="dl-box" id="download">
+              <div>
+                <div class="dl-file js-zip-name">RustPlayer-v0.4.0-win-x64.zip</div>
+                <div class="dl-meta" data-i18n="readme.zipDesc">
+                  RustPlayer.exe (4.3 MB) + libmpv-2.dll + README.txt 同梱 · レジストリ変更なし
+                </div>
+              </div>
+              <a href="#download" class="btn btn-primary js-dl-link" download>
+                <span data-i18n="readme.dlCta">ZIP をダウンロード (47.9 MB)</span>
+              </a>
+            </div>
+
+            <div class="sha-row">
+              <code>SHA-256: <span class="js-sha">82ddda32bdc76d4c9e5af18ca072e471691f9ee8931c3ddbd27e573a643555a8</span></code>
+              <button type="button" id="copy-sha" class="copy-mini" data-i18n="common.copy">コピー</button>
+            </div>
+          </div>
+
+          <div id="tab-specs" class="tab-panel">
+            <div class="spec-list">
+              <div class="spec-item">
+                <div class="spec-k">OS</div>
+                <div class="spec-v">Windows 10 / 11 (x64)</div>
+              </div>
+              <div class="spec-item">
+                <div class="spec-k">ENGINE</div>
+                <div class="spec-v">Rust + egui/glow + libmpv (D3D11VA)</div>
+              </div>
+              <div class="spec-item">
+                <div class="spec-k">BINARY SIZE</div>
+                <div class="spec-v">4.34 MB (RustPlayer.exe)</div>
+              </div>
+              <div class="spec-item">
+                <div class="spec-k">PRIVACY</div>
+                <div class="spec-v" data-i18n="specs.privacy">完全オフライン・通信ゼロ</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-formats" class="tab-panel">
+            <div class="spec-list">
+              <div class="spec-item">
+                <div class="spec-k">LAZY STREAMING MP4</div>
+                <div class="spec-v">MP4 / M4V / MOV (H.264, HEVC, AV1, VP9 + AAC / Opus)</div>
+              </div>
+              <div class="spec-item">
+                <div class="spec-k">DIRECT LIBMPV</div>
+                <div class="spec-v">MKV, WebM, AVI, TS, FLV, GIF 等ほぼ全形式</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. PERFORMANCE / BENCHMARK -->
+      <section id="performance" class="section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">PERFORMANCE</div>
+            <h2 data-i18n="perf.title">9時間・14.3GB の動画で測った実測値。</h2>
+            <p class="sec-sub" data-i18n="perf.sub">
+              長尺 MP4 の巨大な moov インデックス（54 MB）をメモリに全展開せず、約 0.2 MB のチェックポイントから遅延読込。Windows 標準プレーヤーの約半分のメモリで再生します。
+            </p>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-cell">
+            <div class="metric-val dots-num glow-accent">154 MB</div>
+            <div class="metric-label" data-i18n="perf.m1">14.3GB / 9.4h 再生時<br />(Private Working Set)</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val dots-num">125 MB</div>
+            <div class="metric-label" data-i18n="perf.m2">通常 1080p 動画再生時<br />(CPU 約 0.2〜1.3%)</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val dots-num">54 MB</div>
+            <div class="metric-label" data-i18n="perf.m3">起動直後・待機時<br />(アイドル CPU 0.0%)</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val dots-num glow-accent">0.2 MB</div>
+            <div class="metric-label" data-i18n="perf.m4">9.4時間 MP4 の<br />独自遅延インデックス</div>
+          </div>
+        </div>
+
+        <!-- Interactive Race Bars -->
+        <div class="card race-card">
+          <div class="race-top">
+            <div class="race-caption" data-i18n-html="perf.raceCap">
+              <strong>タスクマネージャー メモリ比較</strong> — 14.3 GB / 9時間24分 (1080p60 H.264) 再生中
+            </div>
+            <button type="button" id="replay-race" class="ctrl-btn" data-i18n="perf.replay">アニメーション再再生</button>
+          </div>
+
+          <div class="race-rows">
+            <div>
+              <div class="race-row-head">
+                <span class="race-name"><span class="dot-sw" style="background:#34d399"></span>RustPlayer (v0.4.0)</span>
+                <span class="race-val win">169.0 MB · -43% vs Media Player</span>
+              </div>
+              <div class="race-track"><div class="race-fill rp" data-target="52"></div></div>
+            </div>
+            <div>
+              <div class="race-row-head">
+                <span class="race-name"><span class="dot-sw" style="background:#3b82f6"></span><span data-i18n="perf.wmp">Windows メディア プレーヤー</span></span>
+                <span class="race-val">298.1 MB</span>
+              </div>
+              <div class="race-track"><div class="race-fill mp" data-target="91.7"></div></div>
+            </div>
+            <div>
+              <div class="race-row-head">
+                <span class="race-name"><span class="dot-sw" style="background:#f59e0b"></span><span data-i18n="perf.pv">Windows フォト ビューアー</span></span>
+                <span class="race-val">325.0 MB</span>
+              </div>
+              <div class="race-track"><div class="race-fill pv" data-target="100"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real 10s Task Manager Comparison Video -->
+        <div class="card video-frame">
+          <div class="video-head">
+            <span data-i18n="perf.videoCap">タスクマネージャー実測比較（10秒・無音ループ）</span>
+            <span class="ver-pill">RTX 3070 · Windows 11 · 14.3GB MP4</span>
+          </div>
+          <div class="video-wrap">
+            <video src="assets/rustplayer_comparison_10s.mp4" autoplay muted loop playsinline controls></video>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. FEATURES BENTO -->
+      <section id="features" class="section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">FEATURES</div>
+            <h2 data-i18n="feat.title">動画を見返す人のための、無駄のない機能。</h2>
+          </div>
+        </div>
+
+        <div class="bento">
+          <article class="bento-cell">
+            <div class="bento-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat.f1t">長尺 MP4 遅延ストリーミング</h3>
+            <p data-i18n="feat.f1d">
+              2 MB 以上の大きな moov を持つ配信アーカイブや長時間録画を自動で遅延解析。5時間地点へのシークも一瞬で完了し、RAM を圧迫しません。
+            </p>
+          </article>
+
+          <article class="bento-cell">
+            <div class="bento-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat.f2t">動画の上に UI を一切重ねない</h3>
+            <p data-i18n="feat.f2d">
+              再生画面の端まで1ピクセルも隠さないクリーンなフラットダーク UI。シークバーやボタンはすべて下ドックに分離しています。
+            </p>
+          </article>
+
+          <article class="bento-cell">
+            <div class="bento-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat.f3t">1時間超え H:MM:SS & コマ送り</h3>
+            <p data-i18n="feat.f3d">
+              長尺動画のシークバーも崩れない動的レイアウト。±5秒スキップ、±1秒（Shift）、前後1フレーム送り、0.25x〜3.0x 倍速、A-Bループ対応。
+            </p>
+          </article>
+
+          <article class="bento-cell">
+            <div class="bento-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat.f4t">日本語 IME 完全対応プロンプト欄</h3>
+            <p data-i18n="feat.f4d">
+              必要なときだけ右から開けるメモ欄を搭載。Windows の日本語変換候補がカーソル直下に表示され、変換確定の Enter で誤改行しません。
+            </p>
+          </article>
+
+          <article class="bento-cell">
+            <div class="bento-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat.f5t">同フォルダ内の連続再生・切替</h3>
+            <p data-i18n="feat.f5d">
+              ボタンまたは Alt+← / Alt+→ で同じフォルダ内の前後動画へ即移動。動画ごとのプロンプトメモも自動で保存されます。
+            </p>
+          </article>
+
+          <article class="bento-cell">
+            <div class="bento-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat.f6t">ハードウェアデコード & 完全ローカル</h3>
+            <p data-i18n="feat.f6d">
+              libmpv + D3D11VA による GPU デコードで CPU 負荷を抑制。外部通信・テレメトリは一切ありません。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 04. PROMPT SIDEBAR DEMO -->
+      <section id="prompt" class="section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">PROMPT WORKFLOW</div>
+            <h2 data-i18n="prompt.title">再生しながら時刻付きメモを書いて、そのままコピー。</h2>
+            <p class="sec-sub" data-i18n="prompt.sub">
+              普段は閉じてスッキリ再生。分析や編集指示を出したいときだけ Tab / Ctrl+P で右サイドバーを開き、Ctrl+T で現在時刻を差し込めます。下のデモでお試しください。
+            </p>
+          </div>
+        </div>
+
+        <div class="prompt-demo">
+          <div class="prompt-stage">
+            <div class="prompt-stage-top">
+              <span>INTERACTIVE DEMO</span>
+              <span>Tab / Ctrl+P</span>
+            </div>
+            <div class="prompt-stage-center">
+              <div id="demo-clock" class="dots-num glow-accent demo-clock">01:24:15.40</div>
+              <div class="demo-clock-sub" data-i18n="prompt.demoHint">
+                右の「時刻を挿入」ボタンを押すと現在時刻が追記されます
+              </div>
+            </div>
+            <div class="prompt-stage-top">
+              <span data-i18n="prompt.demoFmt">形式: 00:12.34 / 00:12 / 00:00:12.34 / 秒</span>
+              <span>Shift+Enter = 改行</span>
+            </div>
+          </div>
+
+          <div class="prompt-sidebar-mock">
+            <div class="mock-hdr">
+              <span data-i18n="prompt.mockTitle">プロンプト・メモ</span>
+              <span style="font-family:var(--font-m);font-size:11px;">Ctrl+T</span>
+            </div>
+            <textarea id="demo-textarea" class="mock-textarea" spellcheck="false">[01:24:10.25] ここでテンポを上げてズーム演出</textarea>
+            <div class="mock-actions">
+              <button type="button" id="demo-insert" class="mock-btn-primary" data-i18n="prompt.insert">時刻を挿入</button>
+              <button type="button" id="demo-copy" class="mock-btn-sec" data-i18n="common.copy">コピー</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. INSTALL & SMARTSCREEN -->
+      <section id="install" class="section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">INSTALL</div>
+            <h2 data-i18n="inst.title">3ステップですぐに試せます。</h2>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-cell">
+            <div class="step-num dots-num glow-accent">01</div>
+            <h3 data-i18n="inst.s1t">ZIP をダウンロード＆展開</h3>
+            <p data-i18n="inst.s1d">
+              RustPlayer-v0.4.0-win-x64.zip を任意のフォルダにすべて展開してください。RustPlayer.exe と libmpv-2.dll は必ず同じフォルダに置きます。
+            </p>
+          </div>
+          <div class="step-cell">
+            <div class="step-num dots-num glow-accent">02</div>
+            <h3 data-i18n="inst.s2t">SmartScreen の警告を通過</h3>
+            <p data-i18n="inst.s2d">
+              初回起動時に「Windows によって PC が保護されました」と出た場合、未署名ビルドのため「詳細情報」→「実行」をクリックしてください。
+            </p>
+          </div>
+          <div class="step-cell">
+            <div class="step-num dots-num glow-accent">03</div>
+            <h3 data-i18n="inst.s3t">動画をドロップして再生</h3>
+            <p data-i18n="inst.s3d">
+              MP4 などの動画ファイルをウィンドウへドラッグ＆ドロップするか、Ctrl+O から開いてすぐ再生できます。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06. SHORTCUTS -->
+      <section id="shortcuts" class="section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">KEYBOARD</div>
+            <h2 data-i18n="sc.title">キーボードショートカット</h2>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 18px 22px;">
+          <div class="shortcuts-grid">
+            <div class="sc-row"><span><span class="kbd">Space</span> / <span class="kbd">K</span></span><span class="sc-desc" data-i18n="sc.play">再生 / 一時停止</span></div>
+            <div class="sc-row"><span><span class="kbd">Ctrl</span>+<span class="kbd">Space</span></span><span class="sc-desc" data-i18n="sc.playEdit">入力中でも再生 / 一時停止</span></div>
+            <div class="sc-row"><span><span class="kbd">←</span> / <span class="kbd">→</span></span><span class="sc-desc" data-i18n="sc.skip5">5秒戻る / 進む（Shift で ±1秒）</span></div>
+            <div class="sc-row"><span><span class="kbd">J</span> / <span class="kbd">L</span></span><span class="sc-desc" data-i18n="sc.skip10">10秒戻る / 進む</span></div>
+            <div class="sc-row"><span><span class="kbd">,</span> / <span class="kbd">.</span></span><span class="sc-desc" data-i18n="sc.frame">1フレーム戻る / 進む</span></div>
+            <div class="sc-row"><span><span class="kbd">[</span> / <span class="kbd">]</span> / <span class="kbd">1</span></span><span class="sc-desc" data-i18n="sc.speed">速度調整（0.25x–3.0x / 1.0x）</span></div>
+            <div class="sc-row"><span><span class="kbd">Alt</span>+<span class="kbd">←</span> / <span class="kbd">→</span></span><span class="sc-desc" data-i18n="sc.sibling">同フォルダの前 / 次の動画</span></div>
+            <div class="sc-row"><span><span class="kbd">Tab</span> / <span class="kbd">Ctrl</span>+<span class="kbd">P</span></span><span class="sc-desc" data-i18n="sc.sidebar">右プロンプト欄を開閉</span></div>
+            <div class="sc-row"><span><span class="kbd">Ctrl</span>+<span class="kbd">T</span> / <span class="kbd">I</span></span><span class="sc-desc" data-i18n="sc.insert">現在時刻をプロンプト欄へ挿入</span></div>
+            <div class="sc-row"><span><span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">C</span></span><span class="sc-desc" data-i18n="sc.copyTs">現在時刻をコピー</span></div>
+            <div class="sc-row"><span><span class="kbd">A</span> / <span class="kbd">B</span> / <span class="kbd">R</span></span><span class="sc-desc" data-i18n="sc.ab">A-Bループ設定 / 解除</span></div>
+            <div class="sc-row"><span><span class="kbd">Ctrl</span>+<span class="kbd">O</span> / <span class="kbd">M</span></span><span class="sc-desc" data-i18n="sc.openMute">ファイルを開く / ミュート</span></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div>RustPlayer · Built with Rust, egui &amp; libmpv</div>
+        <div class="footer-links">
+          <a href="#top" data-i18n="footer.top">トップへ戻る</a>
+          <a href="#download" data-i18n="footer.dl">ダウンロード</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="site-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
