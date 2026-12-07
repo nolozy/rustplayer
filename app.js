@@ -51,10 +51,9 @@
       "f5.d": "長尺でも崩れない動的 H:MM:SS シークバー。±5秒/±1秒スキップ、前後1フレーム送り、0.25x〜3.0x 倍速、A-Bループ対応。",
       "f6.t": "GPU デコード＆既定アプリ対応",
       "f6.d": "libmpv + D3D11VA で省電力再生。Explorer や rustyfiles の「プログラムから開く」・Windows「既定のアプリ」にも登録可能。",
-      "studio.title": 'ワークフローを<span class="serif-it">ライブ</span>体験。',
+      "studio.title": 'プロンプト入力を<span class="serif-it">ライブ</span>体験。',
       "studio.desc":
-        "左インスペクターで動画プリセットやディザーウェーブ配色を切り替え、右ステージで「時刻を挿入」「同フォルダ参照」「動画パス付きコピー」をそのまま試せます。",
-      "studio.waveBtn": "✦ Pixel Dither Wave を再生",
+        "動画を再生・一時停止しながら「時刻を挿入」で現在時刻を差し込み、同フォルダ別動画のメモ参照や動画パス付きコピーをそのままお試しいただけます。",
       "studio.tabCur": "この動画",
       "studio.tabOth": "同フォルダ (2)",
       "studio.insert": "時刻を挿入",
@@ -131,10 +130,9 @@
       "f5.d": "Dynamic H:MM:SS seekbar, ±5s / ±1s skips, single-frame step (, / .), 0.25x–3.0x speed, and A-B loop.",
       "f6.t": "D3D11VA & Windows Default Apps",
       "f6.d": "Hardware-accelerated decoding via libmpv plus native HKCU registration for Explorer, rustyfiles Open With, and Windows Default Apps.",
-      "studio.title": 'Experience the <span class="serif-it">workflow</span> live.',
+      "studio.title": 'Try the <span class="serif-it">prompt</span> pad live.',
       "studio.desc":
-        "Switch presets and Bayer dither palettes on the left, then test live timestamp insertion, folder prompt viewing, and path-prefixed copy on the right stage.",
-      "studio.waveBtn": "✦ Trigger Pixel Dither Wave",
+        "Play, pause, or skip ±5s on the demo clock, drop timestamps straight into the prompt pad, browse sibling folder notes, and copy with the video file path on line 1.",
       "studio.tabCur": "Current Video",
       "studio.tabOth": "Same Folder (2)",
       "studio.insert": "Insert Time",
@@ -306,65 +304,7 @@
     requestAnimationFrame(frame);
   }
 
-  // On-demand sweeping Bayer Pixel-Dither Wave inside the Studio Workbench
-  let activePalette = "lime";
-  const wbCanvas = document.getElementById("wb-wave-canvas");
-  let wbSweep = -1;
-
-  function triggerWorkbenchWave() {
-    if (!wbCanvas) return;
-    wbSweep = 0;
-    const ctx = wbCanvas.getContext("2d", { alpha: true });
-    const rect = wbCanvas.getBoundingClientRect();
-    const ps = 6;
-    const w = Math.max(32, Math.floor(rect.width / ps));
-    const h = Math.max(24, Math.floor(rect.height / ps));
-    wbCanvas.width = w;
-    wbCanvas.height = h;
-    const img = ctx.createImageData(w, h);
-    const pal = PALETTES[activePalette] || PALETTES.lime;
-
-    function step() {
-      wbSweep += 0.048;
-      if (wbSweep > 1.45) {
-        ctx.clearRect(0, 0, w, h);
-        wbSweep = -1;
-        return;
-      }
-      const data = img.data;
-      const maxIdx = pal.length - 1;
-      for (let y = 0; y < h; y++) {
-        const ny = y / h;
-        for (let x = 0; x < w; x++) {
-          const nx = x / w;
-          const front = nx * 0.78 + ny * 0.22 + 0.06 * Math.sin(ny * 10 + wbSweep * 8);
-          const dist = Math.abs(front - wbSweep);
-          const band = Math.max(0, 1 - dist / 0.26);
-          const threshold = (BAYER4[y & 3][x & 3] + 0.5) / 16.0;
-          const off = (y * w + x) * 4;
-          if (band <= 0.04) {
-            data[off + 3] = 0;
-          } else {
-            const scaled = band * maxIdx;
-            const base = Math.floor(scaled);
-            const ci = Math.min(maxIdx, base + (scaled - base > threshold ? 1 : 0));
-            if (ci === 0) {
-              data[off + 3] = 0;
-            } else {
-              const col = pal[ci];
-              data[off] = col[0];
-              data[off + 1] = col[1];
-              data[off + 2] = col[2];
-              data[off + 3] = 215;
-            }
-          }
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
+  const activePalette = "lime";
 
   // Randomized full-screen multi-source Bayer pixel-dither wave field for the password gate
   function startRandomGateDither(canvas, pixelSize = 6) {
@@ -677,54 +617,23 @@
     });
   });
 
-  // Studio Workbench Scenarios & Interactive Prompt Pad
-  const SCENARIOS = {
-    vct: {
-      left: "● LIVE STAGE · D3D11VA + LAZY MP4",
-      right: "RAM 154.3 MB · INDEX 0.2 MB",
-      res: "1920×1080 · 60fps · 9h 24m",
-      path: "D:\\video\\VCTJP\\2027_VCT_Playoffs_Day5.mp4",
-      tab: "cur",
-    },
-    std: {
-      left: "● LIVE STAGE · DIRECT LIBMPV",
-      right: "RAM 125.7 MB · CPU 0.19%",
-      res: "1920×1080 · 30fps · 00:10",
-      path: "D:\\video\\clips\\highlight_take04.mp4",
-      tab: "cur",
-    },
-    idle: {
-      left: "● STANDBY · ZERO POLLING",
-      right: "RAM 54.1 MB · CPU 0.00%",
-      res: "READY · DROP VIDEO",
-      path: "D:\\video\\VCTJP\\2027_VCT_Playoffs_Day5.mp4",
-      tab: "cur",
-    },
-    folder: {
-      left: "● SIBLING FOLDER NOTES VIEWER",
-      right: "2 OTHER VIDEOS WITH PROMPTS",
-      res: "1920×1080 · 60fps",
-      path: "D:\\video\\VCTJP\\2027_VCT_Playoffs_Day5.mp4",
-      tab: "oth",
-    },
-  };
-
-  let curScenario = "vct";
+  // Interactive Prompt Pad Demo
+  const DEMO_VIDEO_PATH = "D:\\video\\VCTJP\\2027_VCT_Playoffs_Day5.mp4";
   let wbTab = "cur";
+  let demoPlaying = true;
   let curPromptText = "[01:24:10.25] ここでテンポを上げてズーム演出";
   const OTHER_FOLDER_PROMPTS =
     "D:\\video\\VCTJP\\2027_VCT_Playoffs_Day4.mp4\n[00:42:18.10] クラッチシーンをスローで強調\n\nD:\\video\\VCTJP\\2027_VCT_Playoffs_Day3.mp4\n[02:11:05.50] マップ切替前の実況カットを使用";
 
-  const wbLeft = document.getElementById("wb-status-left");
-  const wbRight = document.getElementById("wb-status-right");
-  const wbRes = document.getElementById("wb-res-tag");
-  const wbPath = document.getElementById("wb-filepath");
   const wbArea = document.getElementById("wb-textarea");
   const wbTabCur = document.getElementById("wb-tab-cur");
   const wbTabOth = document.getElementById("wb-tab-oth");
   const wbClock = document.getElementById("wb-clock");
   const wbInsert = document.getElementById("wb-insert");
   const wbCopy = document.getElementById("wb-copy");
+  const wbPlayPause = document.getElementById("wb-playpause");
+  const wbBack5 = document.getElementById("wb-back5");
+  const wbFwd5 = document.getElementById("wb-fwd5");
 
   function setWbTab(tab) {
     if (wbTab === "cur" && wbArea) curPromptText = wbArea.value;
@@ -742,38 +651,12 @@
     }
   }
 
-  document.querySelectorAll(".wb-preset").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      curScenario = btn.getAttribute("data-scenario");
-      const s = SCENARIOS[curScenario];
-      document.querySelectorAll(".wb-preset").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (wbLeft) wbLeft.textContent = s.left;
-      if (wbRight) wbRight.textContent = s.right;
-      if (wbRes) wbRes.textContent = s.res;
-      if (wbPath) wbPath.textContent = s.path;
-      setWbTab(s.tab);
-      triggerWorkbenchWave();
-    });
-  });
-
-  document.querySelectorAll(".wb-swatch").forEach((sw) => {
-    sw.addEventListener("click", () => {
-      activePalette = sw.getAttribute("data-palette");
-      document.querySelectorAll(".wb-swatch").forEach((b) => b.classList.remove("active"));
-      sw.classList.add("active");
-      triggerWorkbenchWave();
-    });
-  });
-
-  const fireWaveBtn = document.getElementById("wb-fire-wave");
-  if (fireWaveBtn) fireWaveBtn.addEventListener("click", triggerWorkbenchWave);
   if (wbTabCur) wbTabCur.addEventListener("click", () => setWbTab("cur"));
   if (wbTabOth) wbTabOth.addEventListener("click", () => setWbTab("oth"));
 
   let demoSec = 5055.4;
   function fmtTs(s) {
-    const cs = Math.round(s * 100);
+    const cs = Math.round(Math.max(0, s) * 100);
     const c = cs % 100;
     const ts = Math.floor(cs / 100);
     const sec = ts % 60;
@@ -784,10 +667,34 @@
     return `${p(hr)}:${p(min)}:${p(sec)}.${p(c)}`;
   }
 
-  setInterval(() => {
-    demoSec += 0.1;
+  function renderClock() {
     if (wbClock) wbClock.textContent = fmtTs(demoSec);
+  }
+
+  setInterval(() => {
+    if (!demoPlaying) return;
+    demoSec += 0.1;
+    renderClock();
   }, 100);
+
+  if (wbPlayPause) {
+    wbPlayPause.addEventListener("click", () => {
+      demoPlaying = !demoPlaying;
+      wbPlayPause.textContent = demoPlaying ? "⏸" : "▶";
+    });
+  }
+  if (wbBack5) {
+    wbBack5.addEventListener("click", () => {
+      demoSec = Math.max(0, demoSec - 5);
+      renderClock();
+    });
+  }
+  if (wbFwd5) {
+    wbFwd5.addEventListener("click", () => {
+      demoSec += 5;
+      renderClock();
+    });
+  }
 
   if (wbInsert && wbArea) {
     wbInsert.addEventListener("click", () => {
@@ -805,13 +712,10 @@
   if (wbCopy && wbArea) {
     wbCopy.addEventListener("click", async () => {
       const payload =
-        wbTab === "cur"
-          ? `${SCENARIOS[curScenario].path}\n${wbArea.value}`
-          : wbArea.value;
+        wbTab === "cur" ? `${DEMO_VIDEO_PATH}\n${wbArea.value}` : wbArea.value;
       try {
         await navigator.clipboard.writeText(payload);
         wbCopy.textContent = I18N[currentLang]["common.copied"];
-        triggerWorkbenchWave();
         setTimeout(() => {
           wbCopy.textContent = I18N[currentLang]["studio.copy"];
         }, 1500);

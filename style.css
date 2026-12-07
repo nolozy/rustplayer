@@ -961,13 +961,53 @@ button {
 }
 
 .workbench {
-  display: grid;
-  grid-template-columns: 290px minmax(0, 1fr);
+  display: block;
   background: var(--dark-card);
   border: 1px solid var(--dark-line-strong);
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 30px 70px -36px rgba(0, 0, 0, 0.85);
+}
+
+.wb-ctrl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wb-ctrl-btn {
+  background: #1c1d22;
+  color: #e4e4e7;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.wb-ctrl-btn:hover {
+  background: #272930;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.wb-ctrl-play {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f4f4f5;
+  color: #121214;
+  border: none;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+
+.wb-ctrl-play:hover {
+  background: #ffffff;
 }
 
 .wb-sidebar {

@@ -342,71 +342,27 @@
           </article>
         </div>
 
-        <!-- 03. INTERACTIVE STUDIO WORKBENCH (Pixel Dither Waves 2-Pane UI) -->
+        <!-- 03. INTERACTIVE PROMPT WORKFLOW DEMO -->
         <div id="studio" class="workbench-wrap">
           <div class="sec-top">
             <div>
-              <div class="kicker">// 03 INTERACTIVE STUDIO · TRY IT LIVE</div>
+              <div class="kicker">// 03 PROMPT WORKFLOW · TRY IT LIVE</div>
               <h2 class="sec-title" data-i18n-html="studio.title">
-                Experience the <span class="serif-it">workflow</span> live.
+                Experience the <span class="serif-it">prompt</span> pad live.
               </h2>
               <p class="sec-desc" data-i18n="studio.desc">
-                左インスペクターで動画プリセットやディザーウェーブ配色を切り替え、右ステージで「時刻を挿入」「同フォルダ参照」「動画パス付きコピー」をそのまま試せます。
+                動画を再生・一時停止しながら「時刻を挿入」で現在時刻を差し込み、同フォルダ別動画のメモ参照や動画パス付きコピーをそのままお試しいただけます。
               </p>
             </div>
           </div>
 
           <div class="workbench">
-            <aside class="wb-sidebar">
-              <div>
-                <div class="wb-group-title">Scenario Preset</div>
-                <div class="wb-presets">
-                  <button type="button" class="wb-preset active" data-scenario="vct">
-                    9.4h Archive
-                    <small>14.3 GB · 154 MB</small>
-                  </button>
-                  <button type="button" class="wb-preset" data-scenario="std">
-                    1080p Clip
-                    <small>10s · 125 MB</small>
-                  </button>
-                  <button type="button" class="wb-preset" data-scenario="idle">
-                    Idle State
-                    <small>0.0% CPU · 54 MB</small>
-                  </button>
-                  <button type="button" class="wb-preset" data-scenario="folder">
-                    Folder Notes
-                    <small>2 sibling prompts</small>
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <div class="wb-group-title">Dither Wave Palette</div>
-                <div class="wb-swatches">
-                  <button type="button" class="wb-swatch active" data-palette="lime" title="Acid Lime" style="background:linear-gradient(135deg,#ccff00,#10b981);"></button>
-                  <button type="button" class="wb-swatch" data-palette="cyan" title="Emerald Cyan" style="background:linear-gradient(135deg,#6ee7b7,#0ea5e9);"></button>
-                  <button type="button" class="wb-swatch" data-palette="sunset" title="Neon Prism" style="background:linear-gradient(135deg,#ccff00,#ec4899,#6366f1);"></button>
-                </div>
-              </div>
-
-              <button type="button" id="wb-fire-wave" class="wb-trigger" data-i18n="studio.waveBtn">
-                ✦ Pixel Dither Wave を再生
-              </button>
-            </aside>
-
             <div class="wb-stage">
-              <canvas id="wb-wave-canvas" aria-hidden="true"></canvas>
-
-              <div class="wb-stage-top">
-                <span id="wb-status-left">● LIVE STAGE · D3D11VA + LAZY MP4</span>
-                <span id="wb-status-right">RAM 154.3 MB · INDEX 0.2 MB</span>
-              </div>
-
               <div class="wb-player-mock">
                 <div class="wb-video-pane">
                   <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:#71717a;">
-                    <span>RUSTPLAYER STAGE</span>
-                    <span id="wb-res-tag">1920×1080 · 60fps</span>
+                    <span>RUSTPLAYER</span>
+                    <span>1920×1080 · 60fps</span>
                   </div>
 
                   <div class="wb-clock-wrap">
@@ -415,8 +371,12 @@
                   </div>
 
                   <div class="wb-dock-mini">
-                    <span>|&lt; &nbsp; ◀◀ 5s &nbsp; ▶ &nbsp; 5s ▶▶ &nbsp; &gt;|</span>
-                    <span>Tab / Ctrl+T</span>
+                    <div class="wb-ctrl-group">
+                      <button type="button" id="wb-back5" class="wb-ctrl-btn">◀◀ 5s</button>
+                      <button type="button" id="wb-playpause" class="wb-ctrl-btn wb-ctrl-play" aria-label="Play / Pause">⏸</button>
+                      <button type="button" id="wb-fwd5" class="wb-ctrl-btn">5s ▶▶</button>
+                    </div>
+                    <span>Ctrl+T / Tab</span>
                   </div>
                 </div>
 
