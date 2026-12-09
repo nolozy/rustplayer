@@ -696,16 +696,40 @@
     });
   }
 
+  let wbSelStart = null;
+  let wbSelEnd = null;
+  if (wbArea) {
+    const syncSel = () => {
+      if (wbTab === "cur") {
+        wbSelStart = wbArea.selectionStart;
+        wbSelEnd = wbArea.selectionEnd;
+        curPromptText = wbArea.value;
+      }
+    };
+    ["keyup", "mouseup", "select", "input", "blur"].forEach((ev) =>
+      wbArea.addEventListener(ev, syncSel)
+    );
+  }
+
   if (wbInsert && wbArea) {
     wbInsert.addEventListener("click", () => {
       if (wbTab !== "cur") setWbTab("cur");
       const ts = fmtTs(demoSec);
       const cur = wbArea.value;
-      const pre = cur.length > 0 && !cur.endsWith("\n") ? "\n" : "";
-      wbArea.value = `${cur}${pre}[${ts}] `;
+      const start = Math.max(0, Math.min(cur.length, wbSelStart ?? cur.length));
+      const end = Math.max(start, Math.min(cur.length, wbSelEnd ?? start));
+      const atLineStart = start === 0 || cur[start - 1] === "\n";
+      const nextChar = cur[end] || "";
+      const nextIsWs = nextChar === " " || nextChar === "\t" || nextChar === "　";
+      const snippet = atLineStart && !nextIsWs ? `[${ts}] ` : `[${ts}]`;
+
+      wbArea.value = cur.slice(0, start) + snippet + cur.slice(end);
       curPromptText = wbArea.value;
+      const newPos = start + snippet.length;
+      wbSelStart = newPos;
+      wbSelEnd = newPos;
       wbArea.focus();
-      wbArea.scrollTop = wbArea.scrollHeight;
+      wbArea.setSelectionRange(newPos, newPos);
     });
   }
 
