@@ -20,14 +20,14 @@
       <stop offset="100%" stop-color="#22D3EE"/>
     </linearGradient>
     <filter id="c4-glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feGaussianBlur stdDeviation="5.5" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#c4-bg)" stroke="rgba(52,211,153,0.28)" stroke-width="2"/>
-  <circle cx="128" cy="128" r="83" fill="none" stroke="rgba(52,211,153,0.14)" stroke-width="1.8"/>
-  <circle cx="128" cy="128" r="66" fill="none" stroke="url(#c4-ring)" stroke-width="11" filter="url(#c4-glow)"/>
-  <ellipse cx="128" cy="128" rx="76" ry="55" fill="none" stroke="url(#c4-ell)" stroke-width="4" transform="rotate(-26 128 128)"/>
-  <circle cx="128" cy="128" r="51" fill="none" stroke="rgba(110,231,183,0.44)" stroke-width="2.2" stroke-dasharray="86 36" transform="rotate(-35 128 128)"/>
-  <path d="M 108,94 C 126,108 144,119 164,128 C 144,137 126,148 108,162 C 113,142 113,114 108,94 Z" fill="url(#c4-play)" filter="url(#c4-glow)"/>
+  <rect x="4" y="4" width="248" height="248" rx="58" fill="url(#c4-bg)" stroke="rgba(52,211,153,0.28)" stroke-width="2"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="rgba(52,211,153,0.14)" stroke-width="2"/>
+  <circle cx="128" cy="128" r="98" fill="none" stroke="url(#c4-ring)" stroke-width="15" filter="url(#c4-glow)"/>
+  <ellipse cx="128" cy="128" rx="112" ry="80" fill="none" stroke="url(#c4-ell)" stroke-width="5" transform="rotate(-26 128 128)"/>
+  <circle cx="128" cy="128" r="76" fill="none" stroke="rgba(110,231,183,0.44)" stroke-width="3" stroke-dasharray="128 54" transform="rotate(-35 128 128)"/>
+  <path d="M 98,78 C 125,98 152,115 181,128 C 152,141 125,158 98,178 C 106,149 106,107 98,78 Z" fill="url(#c4-play)" filter="url(#c4-glow)"/>
 </svg>
