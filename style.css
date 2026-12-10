@@ -879,32 +879,72 @@ button {
   display: none;
 }
 
-/* Sharp UX Pilot dark preview tile inside gallery card */
+/* Studio 3D editorial artwork preview tile inside gallery card */
 .feat-visual {
-  height: 124px;
+  aspect-ratio: 16 / 9;
   background: #07090b;
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
   overflow: hidden;
-  padding: 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--dark-line);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.2px);
-  background-size: 14px 14px;
+}
+
+.feat-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.feat-card:hover .feat-art {
+  transform: scale(1.055);
+  filter: brightness(1.08);
+}
+
+.feat-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 8, 11, 0.32) 0%,
+    rgba(6, 8, 11, 0.08) 45%,
+    rgba(13, 16, 22, 0.84) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
 }
 
 .feat-visual .big-token {
+  position: relative;
+  z-index: 2;
   font-family: var(--font-pixel);
-  font-size: 24px;
+  font-size: 15px;
   color: var(--lime);
-  text-shadow: 0 0 20px rgba(204, 255, 0, 0.35);
+  background: rgba(7, 10, 14, 0.72);
+  border: 1px solid rgba(204, 255, 0, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  text-shadow: 0 0 14px rgba(204, 255, 0, 0.32);
 }
 
 .feat-visual .sub-token {
+  position: relative;
+  z-index: 2;
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: #9ca3af;
-  margin-top: 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: rgba(244, 245, 244, 0.78);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
 
 .feat-body {
