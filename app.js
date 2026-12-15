@@ -1,6 +1,6 @@
 (() => {
   const CFG = window.SITE_CONFIG || {};
-  const SESSION_KEY = "rustplayer_preview_unlocked_url_v3";
+  const SESSION_KEY = "rustplayer_preview_unlocked_url_v4";
 
   // -------------------------------------------------------------------------
   // 1. Bilingual Dictionary (Japanese default / English switch)
@@ -22,7 +22,7 @@
       "hero.title": '14GBの長尺動画も、<br /><span class="serif-it">effortless</span> に即再生。',
       "hero.sub":
         "9時間超・14.3GB の長尺 MP4 でも、独自 0.2MB 遅延インデックスで Windows 標準プレーヤーの約半分のメモリ消費を実現。動画の上に UI を一切重ねない純ネイティブ設計。",
-      "hero.dlBtn": "Windows版をダウンロード (v0.4.1)",
+      "hero.dlBtn": "Windows版をダウンロード (v0.4.2)",
       "hero.studioBtn": "ライブデモを試す →",
       "hero.offline": "テレメトリなし · ワンクリック更新",
       "kpi.vct": "14.3GB / 9.4h MP4 再生時",
@@ -60,7 +60,7 @@
       "studio.copy": "コピー",
       "inst.title": '<span class="serif-it">3ステップ</span>ですぐに試せます。',
       "inst.s1t": "ZIP をダウンロード＆展開",
-      "inst.s1d": "RustPlayer-v0.4.1-win-x64.zip を任意のフォルダへ展開してください。RustPlayer.exe と libmpv-2.dll は必ず同じフォルダに置きます。",
+      "inst.s1d": "RustPlayer-v0.4.2-win-x64.zip を任意のフォルダへ展開してください。RustPlayer.exe と libmpv-2.dll は必ず同じフォルダに置きます。",
       "inst.s2t": "SmartScreen の警告を通過",
       "inst.s2d": "未署名ビルドのため「Windows によって PC が保護されました」と表示された場合は「詳細情報」→「実行」をクリックしてください。",
       "inst.s3t": "ドロップ再生・既定アプリ・自動更新",
@@ -101,7 +101,7 @@
       "hero.title": 'Play 14GB footage<br />with <span class="serif-it">effortless</span> speed.',
       "hero.sub":
         "Zero Electron. Streams 9+ hour, 14.3GB MP4 recordings using a 0.2MB lazy index—cutting memory nearly in half compared to Windows Media Player. Zero UI over your video.",
-      "hero.dlBtn": "Download for Windows (v0.4.1)",
+      "hero.dlBtn": "Download for Windows (v0.4.2)",
       "hero.studioBtn": "Try Live Studio →",
       "hero.offline": "Zero Telemetry · 1-Click Updates",
       "kpi.vct": "14.3GB / 9.4h MP4 Playback",
@@ -139,7 +139,7 @@
       "studio.copy": "Copy",
       "inst.title": 'Ready in <span class="serif-it">three</span> steps.',
       "inst.s1t": "Download & Extract ZIP",
-      "inst.s1d": "Extract RustPlayer-v0.4.1-win-x64.zip anywhere. Keep RustPlayer.exe and libmpv-2.dll in the same folder.",
+      "inst.s1d": "Extract RustPlayer-v0.4.2-win-x64.zip anywhere. Keep RustPlayer.exe and libmpv-2.dll in the same folder.",
       "inst.s2t": "Get Past SmartScreen",
       "inst.s2d": 'Because preview builds are unsigned, click "More info" → "Run anyway" if Windows SmartScreen prompts on first launch.',
       "inst.s3t": "Drop, Register & Stay Updated",
