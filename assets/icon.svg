@@ -1,0 +1,33 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="c4-bg" cx="34%" cy="22%" r="82%">
+      <stop offset="0%" stop-color="#112E28"/>
+      <stop offset="56%" stop-color="#071312"/>
+      <stop offset="100%" stop-color="#040809"/>
+    </radialGradient>
+    <linearGradient id="c4-ring" x1="10%" y1="8%" x2="90%" y2="92%">
+      <stop offset="0%" stop-color="#D4FF5E"/>
+      <stop offset="48%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="c4-ell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="c4-play" x1="15%" y1="12%" x2="88%" y2="88%">
+      <stop offset="0%" stop-color="#F0FFD6"/>
+      <stop offset="48%" stop-color="#86FF8C"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <filter id="c4-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="58" fill="url(#c4-bg)" stroke="rgba(52,211,153,0.28)" stroke-width="2"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="rgba(52,211,153,0.14)" stroke-width="2"/>
+  <circle cx="128" cy="128" r="98" fill="none" stroke="url(#c4-ring)" stroke-width="15" filter="url(#c4-glow)"/>
+  <ellipse cx="128" cy="128" rx="112" ry="80" fill="none" stroke="url(#c4-ell)" stroke-width="5" transform="rotate(-26 128 128)"/>
+  <circle cx="128" cy="128" r="76" fill="none" stroke="rgba(110,231,183,0.44)" stroke-width="3" stroke-dasharray="128 54" transform="rotate(-35 128 128)"/>
+  <path d="M 98,78 C 125,98 152,115 181,128 C 152,141 125,158 98,178 C 106,149 106,107 98,78 Z" fill="url(#c4-play)" filter="url(#c4-glow)"/>
+</svg>

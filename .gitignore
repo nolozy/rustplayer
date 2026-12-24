@@ -1,0 +1,14 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+
+# Compiled binaries & large runtime DLLs (GitHub 100MB limit)
+/RustPlayer.exe
+/libmpv-2.dll
+/mpv-2.dll
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
