@@ -10,6 +10,7 @@ use crate::app::RustPlayerApp;
 use crate::media::{is_openable_media, is_subtitle_file};
 use crate::ui::theme::*;
 use crate::ui::widgets::centered_text_button;
+use crate::updater::{open_url, HELP_PAGE};
 
 const CURSOR_HIDE_SEC: f32 = 2.0;
 
@@ -20,7 +21,9 @@ impl RustPlayerApp {
             .show(ctx, |ui| {
                 let stage_rect = ui.available_rect_before_wrap();
 
-                if self.load_failed {
+                if self.init_error.is_some() {
+                    self.draw_engine_error(ui, stage_rect);
+                } else if self.load_failed {
                     self.draw_load_error(ui, stage_rect);
                 } else if self.current_path.is_some() {
                     if let (Some(mpv), Some(presenter)) =
@@ -122,6 +125,48 @@ impl RustPlayerApp {
                     );
                 }
             });
+    }
+
+    /// Nothing can be played: say why and how to fix it, whether or not a video was opened.
+    fn draw_engine_error(&mut self, ui: &mut egui::Ui, stage_rect: Rect) {
+        let en = self.is_en();
+        let Some((title, detail)) = self.init_error.as_ref().map(|e| e.message(en)) else {
+            return;
+        };
+        let w = 480.0_f32.min(stage_rect.width() - 32.0);
+        let h = 220.0_f32.min(stage_rect.height() - 24.0);
+        let rect = Rect::from_center_size(stage_rect.center(), Vec2::new(w, h));
+        ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect), |ui| {
+            ui.vertical_centered(|ui| {
+                ui.label(
+                    RichText::new(title)
+                        .size(17.0)
+                        .strong()
+                        .color(TEXT_PRIMARY),
+                );
+                ui.add_space(10.0);
+                ui.add(
+                    egui::Label::new(RichText::new(detail).size(13.0).color(TEXT_SECONDARY))
+                        .wrap(),
+                );
+                ui.add_space(18.0);
+                if centered_text_button(
+                    ui,
+                    Vec2::new(190.0, 34.0),
+                    if en { "How to fix it" } else { "直し方を見る" },
+                    12.5,
+                    BG_SURFACE,
+                    BG_HOVER,
+                    TEXT_PRIMARY,
+                    Stroke::new(1.0_f32, BORDER_SUBTLE),
+                )
+                .on_hover_text(HELP_PAGE)
+                .clicked()
+                {
+                    open_url(HELP_PAGE);
+                }
+            });
+        });
     }
 
     fn draw_load_error(&mut self, ui: &mut egui::Ui, stage_rect: Rect) {
@@ -230,11 +275,6 @@ impl RustPlayerApp {
                         .clicked()
                         {
                             self.open_file_dialog_async();
-                        }
-
-                        if let Some(err) = self.init_error.as_ref() {
-                            ui.add_space(10.0);
-                            ui.label(RichText::new(err).color(ACCENT_ERR).size(11.5));
                         }
 
                         if !self.workspace.recent_files.is_empty() {

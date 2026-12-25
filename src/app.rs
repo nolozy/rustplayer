@@ -10,7 +10,7 @@ use egui::{Context, Event, Id, ImeEvent, Key, Modifiers};
 use crate::fonts::{configure_japanese_fonts_from_preloaded, PreloadedFonts};
 use crate::lazy_mp4::LazyMp4Index;
 use crate::media::{plan_drop, scan_sibling_videos, videos_in_dir, VIDEO_EXTS};
-use crate::mpv_engine::{MpvEngine, PlaybackSnapshot, PreloadedMpv};
+use crate::mpv_engine::{EngineError, MpvEngine, PlaybackSnapshot, PreloadedMpv};
 use crate::mpv_gl::MpvGlPresenter;
 use crate::single_instance::{self, SingleInstanceServer};
 use crate::storage::{AppLanguage, WorkspaceData};
@@ -26,7 +26,7 @@ use crate::win_window;
 pub struct StartupPreload {
     pub workspace: WorkspaceData,
     pub fonts: PreloadedFonts,
-    pub mpv: Result<PreloadedMpv, String>,
+    pub mpv: Result<PreloadedMpv, EngineError>,
     pub initial_lazy_mp4: Option<LazyMp4Index>,
 }
 
@@ -113,7 +113,8 @@ pub struct RustPlayerApp {
     // Zero-copy hardware video engine (libmpv) & minimal GL FBO presenter
     pub(crate) mpv: Option<Arc<Mutex<MpvEngine>>>,
     pub(crate) presenter: Option<Arc<Mutex<MpvGlPresenter>>>,
-    pub(crate) init_error: Option<String>,
+    /// Set when nothing can be played at all; the stage explains it instead of staying black.
+    pub(crate) init_error: Option<EngineError>,
 
     pub(crate) ui_event_tx: Sender<UiAsyncEvent>,
     pub(crate) ui_event_rx: Receiver<UiAsyncEvent>,
@@ -227,13 +228,17 @@ impl RustPlayerApp {
         let (ui_event_tx, ui_event_rx) = unbounded();
 
         let single_instance_enabled = Arc::new(AtomicBool::new(workspace.single_instance));
-        let presenter = cc.gl.as_ref().and_then(|gl| MpvGlPresenter::new(gl).ok());
+        let (presenter, presenter_error) = match cc.gl.as_ref().map(|gl| MpvGlPresenter::new(gl)) {
+            Some(Ok(presenter)) => (Some(presenter), None),
+            Some(Err(err)) => (None, Some(EngineError::Init(err))),
+            None => (None, Some(EngineError::Init("OpenGL is not available".to_string()))),
+        };
 
         let (mpv, init_error) = match pre
             .mpv
             .and_then(|p| MpvEngine::attach_gl(p, cc.egui_ctx.clone()))
         {
-            Ok(engine) => (Some(Arc::new(Mutex::new(engine))), None),
+            Ok(engine) => (Some(Arc::new(Mutex::new(engine))), presenter_error),
             Err(err) => (None, Some(err)),
         };
 

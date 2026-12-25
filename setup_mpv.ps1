@@ -1,6 +1,31 @@
 $ErrorActionPreference = "Stop"
 
 $dest = Join-Path $PSScriptRoot "libmpv-2.dll"
+
+# libmpv needs vulkan-1.dll. It normally comes with the graphics driver; this copy is shipped for PCs without one.
+$vkVersion = "1.4.357.0"
+$vkHash = "cd862090370454630b31b174e3d4eb474fda38ea034998d1fe1767b0c99a8696"
+$vkDir = Join-Path $PSScriptRoot "vulkan"
+$vkDll = Join-Path $vkDir "vulkan-1.dll"
+if (-not (Test-Path $vkDll)) {
+    Write-Host "Fetching the Vulkan runtime ($vkVersion)..." -ForegroundColor Cyan
+    $vkTmp = Join-Path $env:TEMP ("rustplayer_vk_" + [guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $vkTmp -Force | Out-Null
+    try {
+        $name = "VulkanRT-X64-$vkVersion-Components"
+        Invoke-WebRequest -UseBasicParsing -Uri "https://sdk.lunarg.com/sdk/download/$vkVersion/windows/$name.zip" -OutFile "$vkTmp\vk.zip"
+        Expand-Archive "$vkTmp\vk.zip" $vkTmp
+        $found = "$vkTmp\$name\x64\vulkan-1.dll"
+        if ((Get-FileHash $found).Hash -ne $vkHash) { throw "vulkan-1.dll does not have the expected SHA-256." }
+        New-Item -ItemType Directory -Path $vkDir -Force | Out-Null
+        Copy-Item "$vkTmp\$name\VulkanRT-License.txt" $vkDir -Force
+        Copy-Item $found $vkDll -Force
+        Write-Host "Installed: $vkDll" -ForegroundColor Green
+    } finally {
+        Remove-Item $vkTmp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 if (Test-Path $dest) {
     Write-Host "libmpv-2.dll already exists at $dest" -ForegroundColor Green
     exit 0

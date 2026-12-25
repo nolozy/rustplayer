@@ -9,7 +9,7 @@ A lightweight Windows video player for people who take notes while watching long
 ## Features
 
 - **Long recordings stay light**: a 9-hour, 14 GB MP4 is read only where it is needed
-- **Nothing on top of the video**: every control lives in the bar below or the panel on the right
+- **Nothing on top of the video in windowed mode**: controls live in the bar below and the panel on the right (in fullscreen, the bar appears only when you move the pointer to the bottom edge)
 - **Timestamped notes**: `Ctrl+T` inserts the current time, and each time you write becomes a marker on the seek bar
 - **Save or copy any frame**: `Ctrl+S` for a PNG, `Ctrl+Shift+S` for the clipboard
 - **Frame stepping, A-B loop, 0.25x to 3x speed**
@@ -21,7 +21,7 @@ A lightweight Windows video player for people who take notes while watching long
 1. Download the ZIP from the [latest release](https://github.com/nolozy/rustplayer/releases/latest) and extract it anywhere
 2. Open `RustPlayer.exe` and drop a video on it
 
-Keep `RustPlayer.exe` and `libmpv-2.dll` in the same folder. Requires Windows 10 or 11 (x64).
+Keep `RustPlayer.exe`, `libmpv-2.dll` and the `vulkan` folder together (videos won't play if you open it from inside the ZIP). Requires Windows 10 or 11 (x64).
 
 The exe is not code-signed, so Windows may show "Windows protected your PC" the first time. Choose "More info", then "Run anyway". You can check the file against the SHA-256 listed in the release.
 
@@ -58,7 +58,7 @@ You need:
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnullvm
 rustup override set stable-x86_64-pc-windows-gnullvm
-.\setup_mpv.ps1   # downloads libmpv-2.dll (first time only)
+.\setup_mpv.ps1   # downloads libmpv-2.dll and the Vulkan runtime (first time only)
 .\build.ps1       # builds RustPlayer.exe
 ```
 

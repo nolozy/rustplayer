@@ -55,11 +55,21 @@ mod imp {
         fn IsIconic(hwnd: isize) -> i32;
         fn ShowWindowAsync(hwnd: isize, cmd: i32) -> i32;
         fn SetForegroundWindow(hwnd: isize) -> i32;
+        fn MessageBoxW(hwnd: isize, text: *const u16, caption: *const u16, kind: u32) -> i32;
     }
 
     #[link(name = "dwmapi")]
     extern "system" {
         fn DwmSetWindowAttribute(hwnd: isize, attr: u32, value: *const c_void, size: u32) -> i32;
+    }
+
+    /// For failures that happen before (or instead of) the window.
+    pub fn show_start_error(text: &str) {
+        const MB_ICONERROR: u32 = 0x10;
+        const MB_SETFOREGROUND: u32 = 0x1_0000;
+        let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+        let (text, caption) = (wide(text), wide("RustPlayer"));
+        unsafe { MessageBoxW(0, text.as_ptr(), caption.as_ptr(), MB_ICONERROR | MB_SETFOREGROUND) };
     }
 
     pub fn main_hwnd() -> isize {
@@ -171,9 +181,12 @@ mod imp {
         None
     }
     pub fn bring_to_front() {}
+    pub fn show_start_error(text: &str) {
+        eprintln!("{text}");
+    }
 }
 
-pub use imp::{attach, bring_to_front, capture, main_hwnd, restore};
+pub use imp::{attach, bring_to_front, capture, main_hwnd, restore, show_start_error};
 
 /// Native window handle of an eframe creation context (0 when unavailable).
 pub fn hwnd_of(cc: &eframe::CreationContext<'_>) -> isize {

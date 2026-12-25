@@ -417,6 +417,69 @@ pub struct PlaybackSnapshot {
     pub media_info: Option<MediaInfo>,
 }
 
+/// Why the video engine could not start. Kept as data so the UI can explain it in the language
+/// selected at that moment, together with what to do about it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EngineError {
+    /// No libmpv-2.dll next to the exe, typically because it was opened from inside the ZIP.
+    DllMissing,
+    /// This PC has no Vulkan loader and the bundled one could not be used either.
+    VulkanMissing,
+    /// The DLL is there, but Windows would not load it.
+    DllRefused(String),
+    /// Loaded, but could not be set up (graphics driver or an incompatible build).
+    Init(String),
+}
+
+impl From<String> for EngineError {
+    fn from(reason: String) -> Self {
+        Self::Init(reason)
+    }
+}
+
+impl From<&str> for EngineError {
+    fn from(reason: &str) -> Self {
+        Self::Init(reason.to_owned())
+    }
+}
+
+impl EngineError {
+    /// What happened, and what the user can do about it.
+    pub fn message(&self, en: bool) -> (String, String) {
+        let pick = |ja: &str, english: &str| if en { english.to_string() } else { ja.to_string() };
+        match self {
+            Self::DllMissing => (
+                pick("再生に必要なファイルがありません", "A file needed for playback is missing"),
+                pick(
+                    "ZIP の中から直接開いていませんか？ ZIP を右クリックして「すべて展開」を選び、展開先の RustPlayer.exe を開いてください。libmpv-2.dll は RustPlayer.exe と同じフォルダーに置きます。",
+                    "Did you open it from inside the ZIP? Right-click the ZIP, choose \"Extract All\", then open RustPlayer.exe from the extracted folder. libmpv-2.dll must be in the same folder as RustPlayer.exe.",
+                ),
+            ),
+            Self::VulkanMissing => (
+                pick("この PC に Vulkan がありません", "Vulkan is missing on this PC"),
+                pick(
+                    "ZIP に入っている vulkan フォルダーを、RustPlayer.exe と同じ場所に置いてください。グラフィックドライバーを更新しても直ります。",
+                    "Put the \"vulkan\" folder from the ZIP next to RustPlayer.exe. Updating your graphics driver also fixes this.",
+                ),
+            ),
+            Self::DllRefused(reason) => (
+                pick("libmpv-2.dll を読み込めませんでした", "libmpv-2.dll couldn't be loaded"),
+                pick(
+                    &format!("セキュリティソフトに止められたか、ファイルが壊れている可能性があります。ZIP をもう一度ダウンロードして展開してください。\n{reason}"),
+                    &format!("Security software may have blocked it, or the file may be damaged. Download the ZIP again and extract it.\n{reason}"),
+                ),
+            ),
+            Self::Init(reason) => (
+                pick("動画の再生を準備できませんでした", "Video playback couldn't be set up"),
+                pick(
+                    &format!("グラフィックドライバーを最新にして、もう一度開いてください。\n{reason}"),
+                    &format!("Update your graphics driver, then open RustPlayer again.\n{reason}"),
+                ),
+            ),
+        }
+    }
+}
+
 /// Pre-initialized libmpv instance created on a background thread while Win32/OpenGL starts up.
 /// Call `MpvEngine::attach_gl` on the GL thread to bind the OpenGL render context.
 pub struct PreloadedMpv {
@@ -527,7 +590,7 @@ unsafe impl Send for MpvEngine {}
 impl MpvEngine {
     /// Load `libmpv-2.dll`, apply options, and run `mpv_initialize()` off the main thread
     /// so it overlaps completely with Win32 window & OpenGL context creation.
-    pub fn preload(initial_volume: f32) -> Result<PreloadedMpv, String> {
+    pub fn preload(initial_volume: f32) -> Result<PreloadedMpv, EngineError> {
         let lib = load_mpv_library()?;
 
         unsafe {
@@ -665,7 +728,7 @@ impl MpvEngine {
             let init_err = fn_initialize(handle);
             if init_err < 0 {
                 fn_terminate_destroy(handle);
-                return Err(format!("mpv_initialize failed ({init_err})"));
+                return Err(format!("mpv_initialize failed ({init_err})").into());
             }
 
             // Register our custom `rustmp4://` zero-bloat lazy MP4 stream protocol
@@ -710,7 +773,7 @@ impl MpvEngine {
     }
 
     /// Attach a preloaded libmpv instance to the active OpenGL context on the UI thread.
-    pub fn attach_gl(mut pre: PreloadedMpv, egui_ctx: Context) -> Result<Self, String> {
+    pub fn attach_gl(mut pre: PreloadedMpv, egui_ctx: Context) -> Result<Self, EngineError> {
         let lib = pre.lib.take().ok_or("PreloadedMpv missing library")?;
         let handle = pre.handle;
         let stream_reg_box = pre.stream_reg_box;
@@ -743,7 +806,7 @@ impl MpvEngine {
     }
 
     #[allow(dead_code)]
-    pub fn new(egui_ctx: Context, initial_volume: f32) -> Result<Self, String> {
+    pub fn new(egui_ctx: Context, initial_volume: f32) -> Result<Self, EngineError> {
         let pre = Self::preload(initial_volume)?;
         Self::attach_gl(pre, egui_ctx)
     }
@@ -769,7 +832,7 @@ impl MpvEngine {
         fn_render_update: FnRenderContextUpdate,
         fn_render: FnRenderContextRender,
         fn_render_free: FnRenderContextFree,
-    ) -> Result<Self, String> {
+    ) -> Result<Self, EngineError> {
         let api_type = CString::new("opengl").unwrap();
         let mut gl_init = MpvOpenGLInitParams {
             #[cfg(windows)]
@@ -800,7 +863,7 @@ impl MpvEngine {
             if !stream_reg_box.is_null() {
                 drop(Box::from_raw(stream_reg_box));
             }
-            return Err(format!("mpv_render_context_create failed ({r_err})"));
+            return Err(format!("mpv_render_context_create failed ({r_err})").into());
         }
 
         let needs_render = Arc::new(AtomicBool::new(false));
@@ -1734,32 +1797,79 @@ unsafe fn load_sym<'a, T>(lib: &'a Library, name: &[u8]) -> Result<Symbol<'a, T>
         .map_err(|e| format!("Failed to load symbol {:?}: {e}", String::from_utf8_lossy(name)))
 }
 
-fn load_mpv_library() -> Result<Library, String> {
+fn load_mpv_library() -> Result<Library, EngineError> {
+    let exe_dir = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_path_buf));
+    let vulkan_ready = ensure_vulkan_loader(exe_dir.as_deref());
+
     let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("libmpv-2.dll"));
-            candidates.push(dir.join("mpv-2.dll"));
-            // Also check project root when running from target/release or target/debug
-            if let Some(parent) = dir.parent().and_then(|p| p.parent()) {
-                candidates.push(parent.join("libmpv-2.dll"));
-            }
+    if let Some(dir) = exe_dir.as_deref() {
+        candidates.push(dir.join("libmpv-2.dll"));
+        candidates.push(dir.join("mpv-2.dll"));
+        // Also check project root when running from target/release or target/debug
+        if let Some(parent) = dir.parent().and_then(|p| p.parent()) {
+            candidates.push(parent.join("libmpv-2.dll"));
         }
     }
     candidates.push(PathBuf::from("libmpv-2.dll"));
     candidates.push(PathBuf::from("mpv-2.dll"));
 
-    for path in candidates {
-        if path.exists() {
-            if let Ok(lib) = unsafe { Library::new(&path) } {
-                return Ok(lib);
+    // Remember why a file that does exist was refused: "missing" would send people the wrong way.
+    let mut refused: Option<String> = None;
+    for path in candidates.iter().filter(|p| p.exists()) {
+        match unsafe { Library::new(path) } {
+            Ok(lib) => return Ok(lib),
+            Err(e) => {
+                refused.get_or_insert_with(|| describe_load_error(&e));
             }
         }
     }
     // Fallback to system PATH lookup
-    unsafe { Library::new("libmpv-2.dll") }
-        .or_else(|_| unsafe { Library::new("mpv-2.dll") })
-        .map_err(|e| {
-            format!("libmpv-2.dll が見つかりません（RustPlayer.exe と同じフォルダに配置してください）: {e}")
-        })
+    if let Ok(lib) =
+        unsafe { Library::new("libmpv-2.dll").or_else(|_| Library::new("mpv-2.dll")) }
+    {
+        return Ok(lib);
+    }
+    Err(match refused {
+        None => EngineError::DllMissing,
+        Some(_) if !vulkan_ready => EngineError::VulkanMissing,
+        Some(reason) => EngineError::DllRefused(reason),
+    })
+}
+
+fn describe_load_error(err: &libloading::Error) -> String {
+    use std::error::Error;
+    err.source().map_or_else(|| err.to_string(), |s| s.to_string())
+}
+
+/// libmpv-2.dll cannot be loaded at all without `vulkan-1.dll`, which normally comes with the
+/// graphics driver. Windows' own copy always wins; the one shipped in `vulkan\` is only used on
+/// PCs that have none. Once loaded, Windows resolves libmpv's import to that module by name.
+#[cfg(target_os = "windows")]
+fn ensure_vulkan_loader(exe_dir: Option<&Path>) -> bool {
+    use libloading::os::windows::Library as WinLibrary;
+    const LOAD_LIBRARY_SEARCH_SYSTEM32: u32 = 0x0000_0800;
+    const LOAD_WITH_ALTERED_SEARCH_PATH: u32 = 0x0000_0008;
+    const NAME: &str = "vulkan-1.dll";
+
+    let loaded = unsafe { WinLibrary::load_with_flags(NAME, LOAD_LIBRARY_SEARCH_SYSTEM32) }
+        .ok()
+        .or_else(|| {
+            let bundled = exe_dir?.join("vulkan").join(NAME);
+            unsafe { WinLibrary::load_with_flags(bundled, LOAD_WITH_ALTERED_SEARCH_PATH) }.ok()
+        });
+    match loaded {
+        Some(lib) => {
+            // Must stay loaded for as long as libmpv is.
+            std::mem::forget(lib);
+            true
+        }
+        None => false,
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn ensure_vulkan_loader(_exe_dir: Option<&Path>) -> bool {
+    true
 }

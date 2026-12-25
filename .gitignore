@@ -6,6 +6,7 @@
 /RustPlayer.exe
 /libmpv-2.dll
 /mpv-2.dll
+/vulkan/
 
 # Logs & OS files
 *.log

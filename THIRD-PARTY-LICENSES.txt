@@ -15,6 +15,14 @@ distributed under the GNU General Public License.
   mpv source:    https://github.com/mpv-player/mpv/commit/afd386480c
   FFmpeg source: https://github.com/FFmpeg/FFmpeg/commit/20ecb7c5b
 
+vulkan\vulkan-1.dll (only used on PCs without their own copy)
+-----------------------------------------------------------
+The unmodified Vulkan loader from the Vulkan Runtime 1.4.357.0 by LunarG and The Khronos
+Group, under the Apache License 2.0 and the MIT License. See vulkan\VulkanRT-License.txt.
+
+  Download: https://vulkan.lunarg.com/sdk/home#windows
+  Source:   https://github.com/KhronosGroup/Vulkan-Loader
+
 Rust crates (compiled into RustPlayer.exe)
 ------------------------------------------
   ab_glyph 0.2.32  (Apache-2.0)

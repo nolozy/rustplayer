@@ -16,6 +16,7 @@ pub const GITHUB_RELEASES_API: &str =
 pub const GITHUB_RELEASES_PAGE: &str = "https://github.com/nolozy/rustplayer/releases/latest";
 pub const SOURCE_PAGE: &str = "https://github.com/nolozy/rustplayer";
 pub const FEEDBACK_PAGE: &str = "https://rustplayer.nolozy.com/feedback";
+pub const HELP_PAGE: &str = "https://rustplayer.nolozy.com/#help-black";
 
 const MIN_EXE_BYTES: u64 = 512 * 1024; // 512 KB sanity floor
 const MAX_EXE_BYTES: u64 = 128 * 1024 * 1024; // 128 MB sanity ceiling

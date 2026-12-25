@@ -84,10 +84,14 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
 
-    eframe::run_native(
+    let result = eframe::run_native(
         "RustPlayer",
         options,
         Box::new(move |cc| {
+            #[cfg(feature = "uitest")]
+            if std::env::var_os("RUSTPLAYER_UITEST_FAIL_START").is_some() {
+                return Err("simulated start failure".into());
+            }
             Ok(Box::new(RustPlayerApp::new(
                 cc,
                 initial_file,
@@ -95,5 +99,16 @@ fn main() -> eframe::Result<()> {
                 LaunchOptions { new_window, resume },
             )))
         }),
-    )
+    );
+    // There is no console and no window to show this in, so without a message box
+    // double-clicking the exe would simply do nothing.
+    if let Err(err) = &result {
+        let en = storage::WorkspaceData::load().language == storage::AppLanguage::En;
+        win_window::show_start_error(&if en {
+            format!("RustPlayer couldn't open its window.\nUpdate your graphics driver, then try again.\n\n{err}")
+        } else {
+            format!("RustPlayer のウィンドウを開けませんでした。\nグラフィックドライバーを最新にして、もう一度開いてください。\n\n{err}")
+        });
+    }
+    result
 }

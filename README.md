@@ -9,7 +9,7 @@
 ## できること
 
 - **長い録画を軽く再生**：9時間・14 GB の MP4 でも、必要な部分だけを読みながら再生します
-- **動画の上に UI を重ねない**：操作はすべて下のバーと右の欄にまとまっています
+- **ウィンドウ表示では動画に UI を重ねない**：操作は下のバーと右の欄にまとまっています（全画面では、下端にマウスを寄せたときだけバーが出ます）
 - **時刻つきのメモ**：`Ctrl+T` で今の時刻を書き込み、書いた時刻はシークバーの印になります
 - **フレームの保存とコピー**：`Ctrl+S` で PNG 保存、`Ctrl+Shift+S` でクリップボードへ
 - **コマ送り・A-Bループ・0.25〜3倍速**
@@ -21,7 +21,7 @@
 1. [最新版](https://github.com/nolozy/rustplayer/releases/latest)の ZIP をダウンロードして、好きなフォルダーに展開します
 2. `RustPlayer.exe` を開き、動画をドロップします
 
-`RustPlayer.exe` と `libmpv-2.dll` は同じフォルダーに置いてください。対応環境は Windows 10 / 11（x64）です。
+`RustPlayer.exe`・`libmpv-2.dll`・`vulkan` フォルダーは同じ場所に置いてください（ZIP の中から直接開くと再生できません）。対応環境は Windows 10 / 11（x64）です。
 
 exe に電子署名がないため、初回に「Windows によって PC が保護されました」と表示されることがあります。その場合は「詳細情報」→「実行」で開けます。ファイルが正しいかは、Release に載せた SHA-256 で確かめられます。
 
@@ -58,7 +58,7 @@ exe に電子署名がないため、初回に「Windows によって PC が保�
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnullvm
 rustup override set stable-x86_64-pc-windows-gnullvm
-.\setup_mpv.ps1   # libmpv-2.dll を取得（初回のみ）
+.\setup_mpv.ps1   # libmpv-2.dll と Vulkan の部品を取得（初回のみ）
 .\build.ps1       # RustPlayer.exe を作る
 ```
 
