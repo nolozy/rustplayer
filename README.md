@@ -66,6 +66,10 @@ rustup override set stable-x86_64-pc-windows-gnullvm
 
 `cargo build --features uitest` でビルドすると、`RUSTPLAYER_UITEST`（操作を書いた台本）と `RUSTPLAYER_UITEST_OUT`（出力先）で画面操作を自動で試せます。配布版には含まれません。
 
+## フィードバック
+
+開発は一人で行っています。GitHub の Issue とプルリクエストは受け付けていません。不具合の報告やご要望は、[フィードバックページ](https://rustplayer.nolozy.com/feedback)へお願いします。
+
 ## ライセンス
 
 [GNU General Public License v3.0](LICENSE)

@@ -66,6 +66,10 @@ Run the tests with `cargo test`. Set `RUSTPLAYER_TEST_LONG_MP4` to a recording o
 
 `cargo build --features uitest` adds a scripted UI driver, controlled by `RUSTPLAYER_UITEST` (the script) and `RUSTPLAYER_UITEST_OUT` (the output folder). It is never part of a release.
 
+## Feedback
+
+RustPlayer is developed by one person, and GitHub issues and pull requests are not accepted. Please send bug reports and requests through the [feedback page](https://rustplayer.nolozy.com/feedback).
+
 ## License
 
 [GNU General Public License v3.0](LICENSE)
